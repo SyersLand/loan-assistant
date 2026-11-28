@@ -1,0 +1,40 @@
+%% After, part 2 of 2: approval, release and oversight (steps 6a to 10). Continues from process_after_part1.mmd.
+%% Step numbers match the "After" table in docs/BEFORE_AFTER.md (step 6 is drawn as 6a and 6b).
+flowchart TD
+    START(["From part 1: rule checks done and,<br/>where flags were raised, compliance review recorded"])
+    subgraph appr["Approvers"]
+        A6a["6a. Approval: one approver<br/>(reason required for flagged cases;<br/>reject only if the review did not clear the case)"]
+        Q6{"Amount above<br/>Rp 500 juta?"}
+        A6b["6b. Second, different approver"]
+        D6{"Decision"}
+    end
+    subgraph ops["Operations"]
+        A7["7. Release (triggered by the supervisor):<br/>only approved loans, only the approved amount,<br/>not if the supervisor took part"]
+        DONE(["Funds released"])
+    end
+    subgraph sup["Supervisor"]
+        RO["Reopen with a written reason"]
+        A9["9. Reconciliation: 12 checks recomputed<br/>from raw records"]
+        A10["10. Monitoring: template fallbacks, failed logins,<br/>blocked actions, AI calls today"]
+    end
+    REJ(["Rejected"])
+    BACK(["Back to part 1 at step 3, rule checks"])
+    NOTE8["Step 8, record keeping: every step above writes an entry<br/>to the append-only, hash-chained audit log."]
+    CAP["Reconciliation (9) runs when someone presses Run reconciliation on the Controls page;<br/>monitoring (10) is calculated when the page is opened. Neither is scheduled."]
+
+    START --> A6a --> Q6
+    Q6 -- "yes" --> A6b --> D6
+    Q6 -- "no" --> D6
+    D6 -- "reject" --> REJ
+    D6 -- "approve" --> A7 --> DONE
+    REJ -. "supervisor override" .-> RO --> BACK
+    DONE -.-> A9 -.-> A10
+    A10 ~~~ NOTE8
+    NOTE8 ~~~ CAP
+
+    classDef human fill:#fef5e7,stroke:#b9770e,color:#7e5109;
+    classDef system fill:#e9f7ef,stroke:#1e8449,color:#145a32;
+    classDef note fill:#f2f3f4,stroke:#5d6d7e,color:#2c3e50,stroke-dasharray: 4 3;
+    class A6a,A6b,RO human;
+    class A7 system;
+    class NOTE8,CAP note;

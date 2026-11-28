@@ -1,0 +1,41 @@
+%% Before: manual Loan Disbursement & AML Verification process (assumed typical process, see BEFORE_AFTER.md).
+%% Step numbers match the "Before" table in docs/BEFORE_AFTER.md.
+flowchart TD
+    subgraph analyst["Loan analyst"]
+        S1["1. Receive paper or scanned documents<br/>(ID, payslip, bank statement, collateral)<br/>and retype them by hand"]
+        S2["2. Calculate income, debt service and<br/>collateral cover in a spreadsheet"]
+        S3["3. Compare names, IDs, dates and incomes<br/>across documents by eye"]
+        S4["4. Scan statements for money-laundering<br/>patterns (large cash, deposits just under a limit,<br/>money in and out within days)"]
+        S5["5a. Write a recommendation"]
+        P1["Problem: nothing checks the entry,<br/>input errors are likely"]
+        P2["Problem: SLOW.<br/>Formulas differ between analysts and are not enforced"]
+        P3["Problem: collateral and document verification<br/>skipped or incomplete under time pressure,<br/>no record of what was checked"]
+        P4["Problem: AML RISK.<br/>Patterns easy to miss, screening not consistent"]
+    end
+    subgraph manager["Manager"]
+        M5["5b. Sign the recommendation"]
+    end
+    subgraph ops["Operations"]
+        S6["6. Release the funds"]
+    end
+    subgraph acct["Accounting"]
+        S7["7. Month-end: check that approved and<br/>released amounts agree"]
+    end
+    END_(["Done"])
+
+    S1 --> S2 --> S3 --> S4 --> S5 --> M5 --> S6 --> S7 --> END_
+
+    P5["Problem: the same person can prepare and approve,<br/>no rule forces a second approver for large loans"]
+    P6["Problem: release not tied to what was approved,<br/>record of who did what sits in emails or paper files"]
+    P7["Problem: reconciliation is manual<br/>and after the fact"]
+
+    S1 -.- P1
+    S2 -.- P2
+    S3 -.- P3
+    S4 -.- P4
+    M5 -.- P5
+    S6 -.- P6
+    S7 -.- P7
+
+    classDef problem fill:#fde8e8,stroke:#c0392b,color:#7b241c;
+    class P1,P2,P3,P4,P5,P6,P7 problem;

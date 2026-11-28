@@ -1,0 +1,28 @@
+# Virtual environment and Python caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets: keys come from environment variables (or the host's secrets box), never from files in the repository
+.env
+.env.*
+.streamlit/secrets.toml
+secrets.toml
+*.pem
+*.key
+
+# Databases. The app creates and seeds data/loan_assistant.db by itself on first login.
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+# the backups and the clean demo copy, named explicitly
+data/loan_assistant - backup.db
+data/loan_assistant - backup3.db
+data/loan_assistant-demo-clean.db
+
+# Local clutter
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,12 @@
+[server]
+address = "localhost"
+headless = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Hides the built-in CSV download and clipboard copy on tables, so the only way data leaves the app is a
+# download button whose click is written to the audit log (core/exports.py). A screen-level setting, not a
+# security control: screenshots and the browser's developer tools still show whatever is on screen.
+disableDataExport = true

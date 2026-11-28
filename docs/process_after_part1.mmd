@@ -1,0 +1,47 @@
+%% After, part 1 of 2: intake to escalation (steps 1 to 5). Continues in process_after_part2.mmd.
+%% Step numbers match the "After" table in docs/BEFORE_AFTER.md. The AI only extracts fields and writes
+%% the explanation; scores, flags, reviews and approvals come from plain rules and people.
+flowchart TD
+    subgraph analyst["Loan analyst"]
+        A1["1. Intake: create the application"]
+        V1{"Entry valid?<br/>amount and tenor per product, collateral,<br/>required documents, ID format"}
+        A2["2. Extraction: AI reads each document into fields<br/>(IDs and account numbers masked first)"]
+        V2{"Every value literally<br/>in the document?"}
+        A3["3. Rule checks, no AI: DSR, LTV, score and flags<br/>for credit, document consistency and AML<br/>(rejected extractions fall back to the stored record)"]
+        A4["4. Explanation: AI turns the rule results<br/>into plain English"]
+        V4{"Text invents a flag or number,<br/>or advises approve or reject?"}
+        T4["Template text replaces the AI text"]
+        Q5{"AML or document<br/>flags raised?"}
+    end
+    subgraph compl["Compliance officer"]
+        A5["5. Escalation: compliance review<br/>and document verification"]
+        V5{"Finding"}
+    end
+    REFUSED(["Refused at the door"])
+    NEXT(["Continue in part 2 at step 6a"])
+    NEXTB(["Continue in part 2 at step 6a<br/>approval is blocked, reject only"])
+    NOTE["Every step above writes an entry to the append-only,<br/>hash-chained audit log (step 8)."]
+
+    A1 --> V1
+    V1 -- "no" --> REFUSED
+    V1 -- "yes" --> A2
+    A2 --> V2
+    V2 -- "no: extraction rejected,<br/>stored but not used" --> A3
+    V2 -- "yes: accepted fields used" --> A3
+    A3 --> A4 --> V4
+    V4 -- "yes" --> T4 --> Q5
+    V4 -- "no" --> Q5
+    Q5 -- "yes" --> A5 --> V5
+    Q5 -- "no" --> NEXT
+    V5 -- "cleared" --> NEXT
+    V5 -- "not cleared" --> NEXTB
+    NEXT ~~~ NOTE
+
+    classDef ai fill:#e8f1fb,stroke:#2e6da4,color:#1b3a57;
+    classDef rules fill:#e9f7ef,stroke:#1e8449,color:#145a32;
+    classDef human fill:#fef5e7,stroke:#b9770e,color:#7e5109;
+    classDef note fill:#f2f3f4,stroke:#5d6d7e,color:#2c3e50,stroke-dasharray: 4 3;
+    class A2,A4,T4 ai;
+    class A3,V1,V2,V4 rules;
+    class A5 human;
+    class NOTE note;
